@@ -150,3 +150,27 @@ def test_rest_client__list():
         actual = list(client._list('patches'))
 
         assert expected == actual
+
+
+def test_rest_client__patch_list_name_filter():
+    """Ensure the REST backend filters patches by name."""
+    client = api.REST('https://patchwork.kernel.org/api')
+
+    with mock.patch.object(
+        client, '_list', return_value=iter([])
+    ) as mock_list:
+        list(
+            client.patch_list(
+                project=None,
+                submitter=None,
+                delegate=None,
+                state=None,
+                archived=None,
+                msgid=None,
+                series=None,
+                name='docker',
+                hash=None,
+            )
+        )
+
+    mock_list.assert_called_once_with('patches', params={'q': 'docker'})
